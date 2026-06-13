@@ -1,0 +1,149 @@
+CREATE TABLE IF NOT EXISTS `Agencije` (
+  `id_agencije` INT NOT NULL AUTO_INCREMENT UNIQUE,
+  `Naziv` VARCHAR(45) NOT NULL,
+  `Broj_telefona` VARCHAR(12) NOT NULL UNIQUE,
+  `Grad` VARCHAR(45) NOT NULL,
+  `Ulica` VARCHAR(45) NOT NULL,
+  `Broj` INT NOT NULL,
+  `Maticni_broj` VARCHAR(10) NOT NULL UNIQUE,
+  `PIB` VARCHAR(10) NOT NULL UNIQUE,
+  PRIMARY KEY (`id_agencije`))
+ENGINE = InnoDB;
+
+
+CREATE TABLE IF NOT EXISTS `Korisnici` (
+  `id_korisnika` INT NOT NULL AUTO_INCREMENT UNIQUE,
+  `Mejl` VARCHAR(45) NOT NULL,
+  `Lozinka` VARCHAR(45) NOT NULL,
+  `JMBG` VARCHAR(13) NOT NULL,
+  `Vrsta_korisnika` ENUM("Stanar", "Upravnik") NOT NULL,
+  PRIMARY KEY (`id_korisnika`))
+ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS `Upravnici` (
+  `id_upravnika` INT NOT NULL AUTO_INCREMENT UNIQUE,
+  `Ime` VARCHAR(45) NOT NULL,
+  `Prezime` VARCHAR(45) NOT NULL,
+  `JMBG` VARCHAR(13) NOT NULL,
+  `Broj_telefona` VARCHAR(12) NOT NULL,
+  `Mejl` VARCHAR(45) NOT NULL,
+  `id_agencije` INT NOT NULL,
+  `id_korisnika` INT,
+  PRIMARY KEY (`id_upravnika`),
+  FOREIGN KEY (`id_agencije`)
+  REFERENCES `Agencije` (`id_agencije`)
+  ON UPDATE CASCADE
+  ON DELETE NO ACTION,
+  FOREIGN KEY (`id_korisnika`)
+  REFERENCES `Korisnici` (`id_korisnika`)
+  ON UPDATE CASCADE
+  ON DELETE NO ACTION)
+ENGINE = InnoDB;
+
+
+CREATE TABLE IF NOT EXISTS `Zgrade` (
+  `id_zgrade` INT NOT NULL AUTO_INCREMENT UNIQUE,
+  `Maticni_broj` VARCHAR(10) NOT NULL UNIQUE,
+  `PIB` VARCHAR(10) NOT NULL UNIQUE,
+  `Tekuci_racun_sz` VARCHAR(10) NOT NULL UNIQUE,
+  `Grad` VARCHAR(45) NOT NULL,
+  `Ulica` VARCHAR(45) NOT NULL,
+  `Broj` INT NOT NULL,
+  `Broj_stanara` INT NOT NULL,
+  `Lift` TINYINT(1) NOT NULL,
+  `id_upravnika` INT NOT NULL,
+  PRIMARY KEY (`id_zgrade`),
+  FOREIGN KEY (`id_upravnika`)
+  REFERENCES `Upravnici` (`id_upravnika`)
+  ON DELETE NO ACTION
+  ON UPDATE CASCADE)
+ENGINE = InnoDB;
+
+
+CREATE TABLE IF NOT EXISTS `Stanovi` (
+  `id_stana` INT NOT NULL AUTO_INCREMENT UNIQUE,
+  `Redni_broj` VARCHAR(45) NOT NULL,
+  `Kvadratura` INT NOT NULL,
+  `Broj_clanova` INT NOT NULL,
+  `id_zgrade` INT NOT NULL,
+  PRIMARY KEY (`id_stana`),
+  FOREIGN KEY (`id_zgrade`)
+  REFERENCES `Zgrade` (`id_zgrade`)
+  ON DELETE NO ACTION
+  ON UPDATE CASCADE)
+ENGINE = InnoDB;
+
+
+
+CREATE TABLE IF NOT EXISTS `Stanari` (
+  `id_stanara` INT NOT NULL AUTO_INCREMENT UNIQUE,
+  `Ime` VARCHAR(45) NOT NULL,
+  `Prezime` VARCHAR(45) NOT NULL,
+  `JMBG` VARCHAR(15) NOT NULL,
+  `Broj_telefona` VARCHAR(12) NOT NULL,
+  `Mejl` VARCHAR(45) NOT NULL,
+  `id_stana` INT NOT NULL,
+  `id_korisnika` INT,
+  PRIMARY KEY (`id_stanara`),
+  FOREIGN KEY (`id_stana`)
+  REFERENCES `Stanovi` (`id_stana`)
+  ON DELETE NO ACTION
+  ON UPDATE CASCADE,
+  FOREIGN KEY (`id_korisnika`)
+  REFERENCES `Korisnici` (`id_korisnika`)
+  ON DELETE NO ACTION
+  ON UPDATE CASCADE)
+ENGINE = InnoDB;
+
+
+CREATE TABLE IF NOT EXISTS `Racuni` (
+  `id_racuna` INT NOT NULL AUTO_INCREMENT UNIQUE,
+  `Datum_izdavanja_racuna` DATE NOT NULL,
+  `Datum_prometa` DATE NOT NULL,
+  `Obracunski_period_od` DATE NOT NULL,
+  `Obracunski_period_do` DATE NOT NULL,
+  `Mesto_prometa_dobara_i_usluga` VARCHAR(45) NOT NULL,
+  `Rok_placanja` DATE NOT NULL,
+  `id_stana` INT NOT NULL,
+  PRIMARY KEY (`id_racuna`),
+  FOREIGN KEY (`id_stana`)
+  REFERENCES `Stanovi` (`id_stana`)
+  ON DELETE NO ACTION
+  ON UPDATE CASCADE)
+ENGINE = InnoDB;
+
+
+CREATE TABLE IF NOT EXISTS `Iznosi Racuna` (
+  `id_iznos_racuna` INT NOT NULL AUTO_INCREMENT UNIQUE,
+  `id_racuna` INT NOT NULL,
+  `Zajednicka_struja` DECIMAL NOT NULL,
+  `Lift` DECIMAL NOT NULL,
+  `Ciscenje` DECIMAL NOT NULL,
+  `Obrada_podataka` DECIMAL NOT NULL,
+  `Upravnik` DECIMAL NOT NULL,
+  `Odrzavanje_1` DECIMAL NOT NULL,
+  `Tekuci_fond` DECIMAL NOT NULL,
+  `Investicioni_fond` DECIMAL NOT NULL,
+  `Ostalo_1_(internet_za_video_nadzor)` DECIMAL NOT NULL,
+  `Tros_Tek_Racuna` DECIMAL NOT NULL,
+  `Ukupan_za_obracunski_period` DECIMAL NOT NULL,
+  `Prethodni_dug` DECIMAL NOT NULL,
+  `Stari_dug` DECIMAL NOT NULL,
+  `Ukupno_za_placanje` DECIMAL NOT NULL,
+  PRIMARY KEY (`id_iznos_racuna`),
+  FOREIGN KEY (`id_racuna`)
+  REFERENCES `Racuni` (`id_racuna`)
+  ON DELETE NO ACTION
+  ON UPDATE CASCADE)
+ENGINE = InnoDB;
+
+
+
+CREATE TABLE IF NOT EXISTS `Admini` (
+  `id_admina` INT NOT NULL AUTO_INCREMENT UNIQUE,
+  `Ime` VARCHAR(45) NOT NULL,
+  `Prezime` VARCHAR(45) NOT NULL,
+  `Mejl` VARCHAR(45) NOT NULL,
+  `Lozinka` VARCHAR(45) NOT NULL,
+  PRIMARY KEY (`id_admina`))
+ENGINE = InnoDB;

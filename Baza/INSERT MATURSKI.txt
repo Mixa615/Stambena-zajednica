@@ -1,0 +1,200 @@
+INSERT INTO `Agencije` (`Naziv`, `Broj_telefona`, `Grad`, `Ulica`, `Broj`, `Maticni_broj`, `PIB`) 
+VALUES 
+('Agencija 1', '123456789', 'Novi Sad', 'Bulevar Oslobodjenja', 123, '1234567890', '0987654321'),
+('Agencija 2', '987654321', 'Beograd', 'Knez Mihailova', 456, '0987654321', '1234567890'),
+('Agencija 3', '456789123', 'Subotica', 'Trg Slobode', 789, '1357924680', '2468013579'),
+('Agencija 4', '321654987', 'Nis', 'Cara Dusana', 159, '2468013579', '3579246801');
+
+
+INSERT INTO `Upravnici` (`Ime`, `Prezime`, `JMBG`, `Broj_telefona`, `Mejl`, `id_agencije`, `id_korisnika`) 
+VALUES 
+('Marko', 'Markovic', '1234567890123', '123456789', 'marko.markovic@example.com', 1, NULL),
+('Ana', 'Anic', '9876543210987', '987654321', 'ana.anic@example.com', 2, NULL),
+('Jovan', 'Jovanovic', '4567890123456', '456789123', 'jovan.jovanovic@example.com', 3, NULL),
+('Milica', 'Milic', '3216549870321', '321654987', 'milica.milic@example.com', 4, NULL);
+
+INSERT INTO `Zgrade` (`Maticni_broj`, `PIB`, `Tekuci_racun_sz`, `Grad`, `Ulica`, `Broj`, `Broj_stanara`, `Lift`, `id_upravnika`) 
+VALUES 
+('0123456789', '9876543210', '1234567890', 'Novi Sad', 'Bulevar Oslobodjenja', 123, 50, 1, 1),
+('9876543210', '0123456789', '0987654321', 'Beograd', 'Knez Mihailova', 456, 30, 0, 2),
+('4567890123', '3216549870', '1472583690', 'Subotica', 'Trg Slobode', 789, 40, 1, 3),
+('3216549870', '4567890123', '2583691470', 'Nis', 'Cara Dusana', 159, 25, 1, 4);
+
+INSERT INTO `Stanovi` (`Redni_broj`, `Kvadratura`, `Broj_clanova`, `id_zgrade`) 
+VALUES 
+('1A', 80, 3, 1),
+('2B', 100, 4, 2),
+('3C', 65, 2, 3),
+('4D', 90, 3, 4);
+
+INSERT INTO `Stanari` (`Ime`, `Prezime`, `JMBG`, `Broj_telefona`, `Mejl`, `id_stana`, `id_korisnika`) 
+VALUES 
+('Stanko', 'Stankovic', '1234567890123', '123456789', 'stanko.stankovic@example.com', 1, NULL),
+('Jovana', 'Jovanovic', '9876543210987', '987654321', 'jovana.jovanovic@example.com', 2, NULL),
+('Petar', 'Peric', '4567890123456', '456789123', 'petar.peric@example.com', 3, NULL),
+('Milica', 'Milic', '3216549870321', '321654987', 'milica.milic@example.com', 4, NULL);
+
+INSERT INTO `Racuni` (`Datum_izdavanja_racuna`, `Datum_prometa`, `Obracunski_period_od`, `Obracunski_period_do`, `Mesto_prometa_dobara_i_usluga`, `Rok_placanja`, `id_stana`) 
+VALUES 
+('2024-05-01', '2024-05-01', '2024-04-01', '2024-04-30', 'Novi Sad', '2024-05-15', 1),
+('2024-05-01', '2024-05-01', '2024-04-01', '2024-04-30', 'Beograd', '2024-05-15', 2),
+('2024-05-01', '2024-05-01', '2024-04-01', '2024-04-30', 'Subotica', '2024-05-15', 3),
+('2024-05-01', '2024-05-01', '2024-04-01', '2024-04-30', 'Niš', '2024-05-15', 4);
+
+INSERT INTO `Iznosi Racuna` (`id_racuna`, `Zajednicka_struja`, `Lift`, `Ciscenje`, `Obrada_podataka`, `Upravnik`, `Odrzavanje_1`, `Tekuci_fond`, `Investicioni_fond`, `Ostalo_1_(internet_za_video_nadzor)`, `Tros_Tek_Racuna`, `Ukupan_za_obracunski_period`, `Prethodni_dug`, `Stari_dug`, `Ukupno_za_placanje`) 
+VALUES 
+(1, 100.50, 50.25, 30.75, 20.00, 150.00, 80.00, 200.00, 100.00, 30.00, 50.00, 750.50, 50.00, 30.00, 780.50),
+(2, 120.75, 60.25, 35.50, 25.00, 180.00, 90.00, 220.00, 110.00, 35.00, 55.00, 800.50, 55.00, 35.00, 830.50),
+(3, 90.25, 45.50, 28.25, 18.00, 130.00, 70.00, 180.00, 90.00, 25.00, 45.00, 700.00, 45.00, 25.00, 725.00),
+(4, 80.50, 40.25, 25.75, 15.00, 120.00, 60.00, 160.00, 80.00, 20.00, 40.00, 620.50, 40.00, 20.00, 640.50);
+
+INSERT INTO `Admini` (`Ime`, `Prezime`, `Mejl`, `Lozinka`) 
+VALUES 
+('Admin1', 'Adminic', 'admin1@example.com', 'admin123'),
+('Admin2', 'Adminovic', 'admin2@example.com', 'admin456'),
+('Admin3', 'Admincic', 'admin3@example.com', 'admin789'),
+('Admin4', 'Adminic', 'admin4@example.com', 'admin987');
+
+
+DELIMITER //
+
+CREATE TRIGGER povezivanje_upravnik_korisnik
+AFTER INSERT ON Korisnici
+FOR EACH ROW
+BEGIN
+    IF NEW.Vrsta_korisnika = 'Upravnik' THEN
+        UPDATE Upravnici AS u SET u.id_korisnika = NEW.id_korisnika WHERE NEW.JMBG = u.JMBG AND NEW.Mejl = u.Mejl;
+    END IF;
+END;
+//
+
+DELIMITER ;
+
+//Povezivanje stanara i korisnika (Promenjena je teorija. Stanar ima jedan nalog gde vidi SVE svoje stanove gde je vlasnik stana)
+DELIMITER //
+
+CREATE TRIGGER povezivanje_stanat_korisnik
+AFTER INSERT ON Korisnici
+FOR EACH ROW
+BEGIN
+    IF NEW.Vrsta_korisnika = 'Stanar' THEN
+        UPDATE Stanari AS s SET s.id_korisnika = NEW.id_korisnika WHERE NEW.JMBG = s.JMBG AND NEW.Mejl = s.Mejl;
+    END IF;
+END;
+//
+
+DELIMITER ;
+
+// Izracunavanje ukupnog racuna
+DELIMITER //
+
+CREATE TRIGGER ukupno_za_placanje
+BEFORE INSERT ON `Iznosi Racuna`
+FOR EACH ROW
+BEGIN
+    DECLARE total DECIMAL(10, 2);
+
+    -- Calculate total amount for payment
+    SET total = NEW.Zajednicka_struja + NEW.Lift + NEW.Ciscenje + NEW.Obrada_podataka + NEW.Upravnik + NEW.Odrzavanje_1 +
+                NEW.Tekuci_fond + NEW.Investicioni_fond + NEW.`Ostalo_1_(internet_za_video_nadzor)` + NEW.Tros_Tek_Racuna +
+                NEW.Prethodni_dug + NEW.Stari_dug;
+
+    -- Set the calculated total amount for payment to the appropriate column
+    SET NEW.Ukupno_za_placanje = total;
+END;
+//
+
+DELIMITER //
+
+CREATE TRIGGER unos_stanova
+AFTER INSERT ON Stanovi
+FOR EACH ROW
+BEGIN
+    DECLARE broj_clanova INT;
+    
+    -- Pronalazi broj članova u novom stanu
+    SELECT Broj_clanova INTO broj_clanova FROM Stanovi WHERE id_stana = NEW.id_stana;
+    
+    
+    -- Ažurira broj stanara u zgradi na osnovu promenjenog broja članova u stanu
+    UPDATE Zgrade 
+    SET Broj_stanara = Broj_stanara + broj_clanova
+    WHERE id_zgrade = NEW.id_zgrade;
+END;
+//
+
+DELIMITER ;
+
+DELIMITER //
+
+CREATE TRIGGER unos_stanara
+AFTER UPDATE ON Stanari
+FOR EACH ROW
+BEGIN
+    DECLARE broj_clanova INT;
+    
+    -- Pronalazi broj članova u novom stanu
+    SELECT NEW.Broj_clanova INTO broj_clanova FROM Stanovi WHERE id_stanara = NEW.id_stanara;
+    
+    
+    -- Ažurira broj stanara u zgradi na osnovu promenjenog broja članova u stanu
+    UPDATE Stanovi 
+    SET Broj_clanova = Broj_stanara
+    WHERE id_stana = NEW.id_stana;
+END;
+//
+
+DELIMITER ;
+
+DELIMITER //
+
+CREATE TRIGGER unos_stanara
+AFTER UPDATE ON Stanari
+FOR EACH ROW
+BEGIN
+    DECLARE broj_clanova INT;
+    
+    -- Pronalazi broj članova u novom stanu
+    SELECT NEW.Broj_clanova INTO broj_clanova FROM Stanovi WHERE id_stanara = NEW.id_stanara;
+    
+    
+    -- Ažurira broj stanara u zgradi na osnovu promenjenog broja članova u stanu
+    UPDATE Stanovi 
+    SET Broj_clanova = Broj_stanara
+    WHERE id_stana = NEW.id_stana;
+END;
+//
+
+DELIMITER ;
+
+DELIMITER //
+
+CREATE TRIGGER edit_upravnik
+AFTER UPDATE ON Upravnici
+FOR EACH ROW
+BEGIN
+    IF OLD.Mejl != NEW.Mejl THEN
+        UPDATE Korisnici
+        SET Mejl = NEW.Mejl
+        WHERE id_korisnika = NEW.id_korisnika;
+    END IF;
+END;
+//
+
+DELIMITER ;
+
+DELIMITER //
+
+CREATE TRIGGER edit_stanar
+AFTER UPDATE ON Stanari
+FOR EACH ROW
+BEGIN
+    IF OLD.Mejl != NEW.Mejl THEN
+        UPDATE Korisnici
+        SET Mejl = NEW.Mejl
+        WHERE id_korisnika = NEW.id_korisnika;
+    END IF;
+END;
+//
+
+DELIMITER ;
